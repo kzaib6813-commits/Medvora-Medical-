@@ -24,8 +24,8 @@ input[type=checkbox],input[type=radio]{width:auto}.o{color:var(--t);font-size:15
 <script>
 window.addEventListener('error',e=>{document.body.insertAdjacentHTML('beforeend','<pre style="color:#f87171;padding:12px;white-space:pre-wrap">Error: '+e.message+'</pre>')});
 window.addEventListener('unhandledrejection',e=>{document.body.insertAdjacentHTML('beforeend','<pre style="color:#f87171;padding:12px;white-space:pre-wrap">Error: '+(e.reason&&e.reason.message||e.reason)+'</pre>')});
-// ====== YAHAN APNI SUPABASE DETAILS DALEIN ======
-const SUPABASE_URL='YOUR_SUPABASE_URL', SUPABASE_KEY='YOUR_SUPABASE_ANON_KEY';
+// ====== YAHAN APNI SUPABASE DETAILS DALEIN ======sb_publishable_ebKqwXM0SVCCoggfuVAOFQ_Yb5agycy
+const SUPABASE_URL='https://xfivmpcscsqpdmtwzzmk.supabase.co', SUPABASE_KEY='';
 // ================================================
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s), app=$('#app'), v=h=>$('#v').innerHTML=h;
