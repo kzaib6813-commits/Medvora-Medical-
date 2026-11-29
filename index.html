@@ -3,21 +3,257 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Medvora</title>
 <style>
-:root{--p:#0f766e;--bg:#f4f7f8;--c:#fff;--t:#14202b;--m:#64748b;--b:#e2e8f0}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1519;--c:#17222a;--t:#e8eef2;--m:#94a3b8;--b:#27353f}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
-header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--c);border-bottom:1px solid var(--b);flex-wrap:wrap;position:sticky;top:0}
-header b{font-size:20px;color:var(--p)}header nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-main{max-width:900px;margin:auto;padding:16px}
-.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin:10px 0}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
-button,.btn,.chip{background:var(--p);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin:3px;font-size:14px}
-.chip{background:var(--c);color:var(--t);border:1px solid var(--b)}.chip.on{background:var(--p);color:#fff}
-.x{background:#dc2626}label{display:block;margin:8px 0;font-size:13px;color:var(--m)}
-input,select,textarea{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
-input[type=checkbox],input[type=radio]{width:auto}.o{color:var(--t);font-size:15px}
-.auth{max-width:380px;margin:30px auto}a{color:var(--p)}small{color:var(--m)}.ann{background:var(--p);color:#fff;border-radius:12px;padding:12px}
-@media print{header,.np{display:none}}
+:root {
+  --p: #7b1832;
+  --bg: #fbf8f5;
+  --c: #ffffff;
+  --t: #29232a;
+  --m: #827780;
+  --b: #eadfe2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--t);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border-bottom: 1px solid var(--b);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 3px 16px rgba(80, 20, 40, .05);
+}
+
+header img {
+  height: 54px !important;
+  width: auto;
+  max-width: 90px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+header b {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: .5px;
+  color: var(--p);
+}
+
+header nav {
+  margin-left: auto;
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1, h2, h3 {
+  color: var(--p);
+  letter-spacing: -.3px;
+}
+
+.card {
+  background: var(--c);
+  border: 1px solid var(--b);
+  border-radius: 18px;
+  padding: 20px;
+  margin: 14px 0;
+  box-shadow: 0 5px 20px rgba(90, 30, 50, .04);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--b);
+  flex-wrap: wrap;
+}
+
+button, .btn, .chip {
+  background: var(--p);
+  color: #fff;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 17px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin: 4px;
+  font-size: 14px;
+  transition: .2s ease;
+}
+
+button:hover, .btn:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+
+.chip {
+  background: #fff;
+  color: var(--p);
+  border: 1px solid #e5cbd3;
+}
+
+.chip.on {
+  background: var(--p);
+  color: #fff;
+}
+
+.x {
+  background: #b4233c;
+}
+
+label {
+  display: block;
+  margin: 13px 0;
+  font-size: 14px;
+  color: var(--m);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--b);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--t);
+  font: inherit;
+  margin-top: 5px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #9b5269;
+  box-shadow: 0 0 0 3px rgba(123, 24, 50, .08);
+}
+
+input[type=checkbox], input[type=radio] {
+  width: auto;
+}
+
+.o {
+  color: var(--t);
+  font-size: 16px;
+}
+
+.auth {
+  max-width: 430px;
+  margin: 45px auto;
+  padding: 28px;
+  border-radius: 24px;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 15px 50px rgba(91, 20, 43, .09);
+}
+
+.auth img {
+  height: 105px !important;
+  max-width: 180px;
+  width: auto;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  border-radius: 12px;
+}
+
+.auth h2 {
+  font-size: 30px;
+  margin: 8px 0;
+  color: var(--p);
+}
+
+.auth button {
+  width: 100%;
+  padding: 14px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+a {
+  color: var(--p);
+}
+
+small {
+  color: var(--m);
+}
+
+.ann {
+  background: #7b1832;
+  color: white;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 15px;
+}
+
+#tab {
+  margin-top: 16px;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  header b {
+    font-size: 21px;
+  }
+
+  header nav {
+    width: 100%;
+    margin: 0;
+  }
+
+  header nav a, header nav button {
+    flex: 1;
+    text-align: center;
+    margin: 2px;
+    padding: 10px 8px;
+  }
+
+  main {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .auth {
+    margin: 20px 10px;
+    padding: 22px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+}
+
+@media print {
+  header, .np {
+    display: none;
+  }
+    }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body><div id="app"></div>
