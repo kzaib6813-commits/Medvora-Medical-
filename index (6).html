@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medvora</title>
+<style>
+:root{--p:#0f766e;--bg:#f4f7f8;--c:#fff;--t:#14202b;--m:#64748b;--b:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1519;--c:#17222a;--t:#e8eef2;--m:#94a3b8;--b:#27353f}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--c);border-bottom:1px solid var(--b);flex-wrap:wrap;position:sticky;top:0}
+header b{font-size:20px;color:var(--p)}header nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:900px;margin:auto;padding:16px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
+button,.btn,.chip{background:var(--p);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;margin:3px;font-size:14px}
+.chip{background:var(--c);color:var(--t);border:1px solid var(--b)}.chip.on{background:var(--p);color:#fff}
+.x{background:#dc2626}label{display:block;margin:8px 0;font-size:13px;color:var(--m)}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto}.o{color:var(--t);font-size:15px}
+.auth{max-width:380px;margin:30px auto}a{color:var(--p)}small{color:var(--m)}.ann{background:var(--p);color:#fff;border-radius:12px;padding:12px}
+@media print{header,.np{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head><body><div id="app"></div>
+<script>
+// ====== YAHAN APNI SUPABASE DETAILS DALEIN ======
+const SUPABASE_URL='YOUR_SUPABASE_URL', SUPABASE_KEY='YOUR_SUPABASE_ANON_KEY';
+// ================================================
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s), app=$('#app'), v=h=>$('#v').innerHTML=h;
+const FIELDS=['MDCAT','Medical','MBBS','Pharmacy','Allied Health'];
+let me=null,subjects=[],tab='students',cfg={site_name:'Medvora',tagline:'',logo_url:'',announcement:''};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const logo=()=>cfg.logo_url?`<img src="${esc(cfg.logo_url)}" height="36" alt="logo">`:`<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#0f766e"/><path d="M15 8h6v7h7v6h-7v7h-6v-7H8v-6h7z" fill="#fff"/></svg>`;
+
+async function loadCfg(){const{data}=await sb.from('site_settings').select('*');(data||[]).forEach(r=>cfg[r.key]=r.value)}
+async function loadSubjects(){const{data}=await sb.from('subjects').select('*').order('name');subjects=data||[]}
+async function init(){
+  await loadCfg();
+  const{data:{session}}=await sb.auth.getSession();
+  session?boot(session.user):authView();
+}
+async function boot(u){
+  const{data}=await sb.from('profiles').select('*').eq('id',u.id).single();
+  me=data;await loadSubjects();shell();route();
+}
+function authView(signup){
+  document.title=cfg.site_name;
+  app.innerHTML=`<div class="auth card" style="text-align:center">${logo()}<h2>${esc(cfg.site_name)}</h2><small>${esc(cfg.tagline)}</small>
+  <form id="af" style="text-align:left">${signup?`<label>Full name<input name="full_name" required></label><label>Phone<input name="phone"></label><label>City<input name="city"></label><label>Program<select name="program">${FIELDS.map(f=>`<option>${f}</option>`).join('')}</select></label>`:''}
+  <label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="6" required></label>
+  <button style="width:100%">${signup?'Sign Up':'Login'}</button></form>
+  <p><a href="#" id="tg">${signup?'Already have account? Login':'New student? Sign Up'}</a></p></div>`;
+  $('#tg').onclick=e=>{e.preventDefault();authView(!signup)};
+  $('#af').onsubmit=async e=>{
+    e.preventDefault();const o=Object.fromEntries(new FormData(e.target));let r;
+    if(signup){const{email,password,...data}=o;r=await sb.auth.signUp({email,password,options:{data}});
+      if(!r.error&&!r.data.session)return alert('Email confirm karein, phir login karein.')}
+    else r=await sb.auth.signInWithPassword(o);
+    if(r.error)return alert(r.error.message);boot(r.data.user);
+  };
+}
+function shell(){
+  app.innerHTML=`<header>${logo()}<b>${esc(cfg.site_name)}</b><nav><a class="chip" href="#/">Home</a><a class="chip" href="#/practice">Practice</a><a class="chip" href="#/pay">Payment</a>${me.role==='admin'?'<a class="chip" href="#/admin">Admin</a>':''}<button id="lo">Logout</button></nav></header><main id="v"></main>`;
+  $('#lo').onclick=async()=>{await sb.auth.signOut();me=null;location.hash='';authView()};
+}
+window.onhashchange=()=>me&&route();
+function route(){const[,p,a]=location.hash.split('/');const R={subject:()=>subj(a),practice:()=>practice(a),pay,cert:()=>cert(a),admin};(R[p]||home)()}
+
+async function home(){
+  const{data:P}=await sb.from('progress').select('lesson_id').eq('user_id',me.id);
+  v(`${cfg.announcement?`<div class="ann">${esc(cfg.announcement)}</div>`:''}<h2>Welcome, ${esc(me.full_name)}</h2><small>Lessons completed: ${(P||[]).length}</small>${await extra()}`+
+  FIELDS.map(f=>{const L=subjects.filter(s=>s.field===f);return `<div class="card"><b>${f}</b><br>${L.map(s=>`<a class="chip" href="#/subject/${s.id}">${esc(s.name)}</a>`).join('')||'<small>Coming soon</small>'}</div>`}).join(''));
+}
+async function subj(id){
+  const s=subjects.find(x=>x.id===id);if(!s)return home();
+  const[{data:L},{data:P}]=await Promise.all([sb.from('lessons').select('*').eq('subject_id',id).order('created_at'),sb.from('progress').select('lesson_id').eq('user_id',me.id)]);
+  const done=new Set((P||[]).map(p=>p.lesson_id));
+  v(`<h2>${esc(s.name)}</h2><a class="btn" href="#/practice/${id}">Practice MCQs</a>`+((L||[]).map(l=>`<div class="card"><b>${esc(l.title)}</b> <small>${esc(l.type)}</small>${/^https?:/.test(l.url||'')?`<p><a target="_blank" rel="noopener" href="${esc(l.url)}">Open</a></p>`:''}<p>${esc(l.content)}</p><label><input type="checkbox" data-l="${l.id}" ${done.has(l.id)?'checked':''}> Done</label></div>`).join('')||'<p>No lessons yet. Paid lessons ke liye <a href="#/pay">Payment</a> karein.</p>'));
+  document.querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>c.checked?sb.from('progress').upsert({user_id:me.id,lesson_id:c.dataset.l}):sb.from('progress').delete().eq('user_id',me.id).eq('lesson_id',c.dataset.l));
+}
+async function practice(id){
+  if(!id)return v('<h2>Practice MCQs</h2>'+subjects.map(s=>`<a class="chip" href="#/practice/${s.id}">${esc(s.name)}</a>`).join(''));
+  const{data}=await sb.from('mcqs').select('id,subject_id,question,a,b,c,d').eq('subject_id',id).limit(50);
+  const q=(data||[]).sort(()=>Math.random()-.5).slice(0,10);
+  if(!q.length)return v('<p>No MCQs yet</p>');
+  v(`<form id="q">`+q.map((m,i)=>`<div class="card"><b>${i+1}. ${esc(m.question)}</b>`+['a','b','c','d'].map(o=>`<label class="o"><input type="radio" name="q${i}" value="${o}"> ${esc(m[o])}</label>`).join('')+`</div>`).join('')+`<button>Submit</button></form>`);
+  $('#q').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+    const{data:r,error}=await sb.rpc('submit_quiz',{p_subject:id,p_ids:q.map(m=>m.id),p_answers:q.map((m,i)=>f.get('q'+i)||'')});
+    if(error)return alert(error.message);
+    v(`<div class="card"><h2>Score: ${r.score}/${r.total}</h2><a class="btn" href="#/practice/${id}">Retry</a></div>`+q.map((m,i)=>`<div class="card"><b>${i+1}. ${esc(m.question)}</b><p>Correct: <b>${String(r.answers[i]).toUpperCase()}</b> · ${esc(m[r.answers[i]])}</p></div>`).join(''))};
+}
+
+// ===== ADMIN =====
+const T={
+  subjects:[['name','Name'],['field','Field','select:'+FIELDS.join(',')]],
+  lessons:[['subject_id','Subject','subj'],['title','Title'],['type','Type','select:video,pdf,note'],['url','Link (YouTube / Drive) ya neeche file upload karein'],['file','Upload PDF / file','file'],['content','Notes','area'],['is_free','Free lesson (untick = paid)','chk']],
+  mcqs:[['subject_id','Subject','subj'],['question','Question','area'],['a','Option A'],['b','Option B'],['c','Option C'],['d','Option D'],['answer','Correct','select:a,b,c,d']],
+  live_classes:[['title','Class title'],['link','Join link (Zoom / Meet / YouTube Live)'],['starts_at','Date & time','dt']]
+};
+function inp([k,l,t]){
+  if(t==='subj')return `<label>${l}<select name="${k}">${subjects.map(s=>`<option value="${s.id}">${esc(s.field)} - ${esc(s.name)}</option>`).join('')}</select></label>`;
+  if(t&&t.startsWith('select:'))return `<label>${l}<select name="${k}">${t.slice(7).split(',').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+  if(t==='area')return `<label>${l}<textarea name="${k}" rows="3"></textarea></label>`;
+  if(t==='file')return `<label>${l}<input type="file" name="${k}"></label>`;
+  if(t==='chk')return `<label><input type="checkbox" name="${k}" checked> ${l}</label>`;
+  return `<label>${l}<input name="${k}" ${t==='dt'?'type="datetime-local"':''}></label>`;
+}
+function admin(){
+  if(me.role!=='admin')return v('<p>Access denied</p>');
+  v(`<h2>Admin Panel</h2>${['students','subjects','lessons','mcqs','live_classes','payments','settings'].map(t=>`<button class="chip ${t===tab?'on':''}" data-t="${t}">${t}</button>`).join('')}<div id="tab"></div>`);
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;admin()});
+  const F={students,settings,payments};F[tab]?F[tab]():crud(tab);
+}
+async function crud(tb){
+  const{data}=await sb.from(tb).select(tb==='mcqs'?'id,subject_id,question,created_at':'*').order('created_at',{ascending:false}).limit(100);
+  $('#tab').innerHTML=`<form id="f" class="card">${T[tb].map(inp).join('')}<button>Add</button></form>`+(data||[]).map(r=>`<div class="row"><span>${esc(r.name||r.title||r.question)}</span><button class="x" data-id="${r.id}">Delete</button></div>`).join('');
+  $('#f').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));
+    const fl=o.file;delete o.file;T[tb].forEach(c=>{if(c[2]==='chk')o[c[0]]=c[0] in o});
+    if(o.starts_at)o.starts_at=new Date(o.starts_at).toISOString();
+    if(fl&&fl.size){const p=Date.now()+'-'+fl.name.replace(/[^\w.]/g,'_');const u=await sb.storage.from('content').upload(p,fl);if(u.error)return alert(u.error.message);o.url=sb.storage.from('content').getPublicUrl(p).data.publicUrl}
+    const{error}=await sb.from(tb).insert(o);if(error)return alert(error.message);if(tb==='subjects')await loadSubjects();crud(tb)};
+  document.querySelectorAll('.x').forEach(b=>b.onclick=async()=>{if(!confirm('Delete?'))return;await sb.from(tb).delete().eq('id',b.dataset.id);if(tb==='subjects')await loadSubjects();crud(tb)});
+}
+async function students(){
+  const{data}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+  $('#tab').innerHTML=`<p>Total users: ${data.length}</p>`+data.map(p=>`<div class="row"><span>${esc(p.full_name)} · ${esc(p.phone||'')} · ${esc(p.city||'')} · ${esc(p.program||'')} · <b>${p.role}</b></span><button data-id="${p.id}" data-r="${p.role}">${p.role==='admin'?'Remove admin':'Make admin'}</button></div>`).join('');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({role:b.dataset.r==='admin'?'student':'admin'}).eq('id',b.dataset.id);students()});
+}
+function settings(){
+  const K=['site_name','tagline','logo_url','announcement','pay_info'];
+  $('#tab').innerHTML=`<form id="f" class="card">`+K.map(k=>`<label>${k}<input name="${k}" value="${esc(cfg[k])}"></label>`).join('')+`<button>Save</button></form>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));
+    const{error}=await sb.from('site_settings').upsert(Object.entries(o).map(([key,value])=>({key,value})));
+    if(error)return alert(error.message);Object.assign(cfg,o);shell();admin()};
+}
+async function extra(){
+  const[{data:LC},{data:L},{data:P}]=await Promise.all([sb.from('live_classes').select('*').gte('starts_at',new Date(Date.now()-36e5).toISOString()).order('starts_at').limit(5),sb.from('lessons').select('id,subject_id'),sb.from('progress').select('lesson_id').eq('user_id',me.id)]);
+  const d=new Set((P||[]).map(p=>p.lesson_id));
+  const ok=subjects.filter(s=>{const x=(L||[]).filter(l=>l.subject_id===s.id);return x.length&&x.every(l=>d.has(l.id))});
+  return `<div class="card"><b>Live Classes</b>${(LC||[]).map(c=>`<div class="row"><span>${esc(c.title)} <small>${new Date(c.starts_at).toLocaleString()}</small></span>${/^https?:/.test(c.link||'')?`<a class="btn" target="_blank" rel="noopener" href="${esc(c.link)}">Join</a>`:''}</div>`).join('')||'<br><small>No upcoming class</small>'}</div>`+(ok.length?`<div class="card"><b>Certificates</b><br>${ok.map(s=>`<a class="chip" href="#/cert/${s.id}">${esc(s.name)}</a>`).join('')}</div>`:'');
+}
+async function pay(){
+  const{data:P}=await sb.from('payments').select('*').eq('user_id',me.id).order('created_at',{ascending:false});
+  v(`<h2>Payment</h2><div class="card">${esc(cfg.pay_info||'Payment details admin se lein.')}</div><form id="pf" class="card"><label>Amount (Rs)<input name="amount" type="number" required></label><label>Method<select name="method"><option>JazzCash</option><option>Easypaisa</option><option>Bank</option></select></label><label>Transaction ID<input name="trx_id" required></label><button>Submit</button></form>`+(P||[]).map(p=>`<div class="row"><span>Rs ${p.amount} · ${esc(p.method)} · ${esc(p.trx_id)}</span><b>${p.status}</b></div>`).join(''));
+  $('#pf').onsubmit=async e=>{e.preventDefault();const{error}=await sb.from('payments').insert(Object.fromEntries(new FormData(e.target)));if(error)return alert(error.message);pay()};
+}
+async function payments(){
+  const{data}=await sb.from('payments').select('*,profiles(full_name,phone)').order('created_at',{ascending:false}).limit(100);
+  $('#tab').innerHTML=(data||[]).map(p=>`<div class="row"><span>${esc(p.profiles?.full_name)} · ${esc(p.profiles?.phone||'')} · Rs ${p.amount} · ${esc(p.method)} · ${esc(p.trx_id)} · <b>${p.status}</b></span><span><button data-p="${p.id}" data-s="approved">OK</button><button class="x" data-p="${p.id}" data-s="rejected">No</button></span></div>`).join('')||'<p>No payments</p>';
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{await sb.from('payments').update({status:b.dataset.s}).eq('id',b.dataset.p);payments()});
+}
+function cert(id){
+  const s=subjects.find(x=>x.id===id);
+  v(`<div class="card" style="text-align:center;border:6px double var(--p);padding:40px">${logo()}<h1>${esc(cfg.site_name)}</h1><h2>Certificate of Completion</h2><p>This is to certify that</p><h2>${esc(me.full_name)}</h2><p>has successfully completed</p><h2>${esc(s?.name)}</h2><small>${new Date().toLocaleDateString()}</small></div><button class="np" onclick="print()">Print / Save PDF</button>`);
+}
+init();
+</script></body></html>
