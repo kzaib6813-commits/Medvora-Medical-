@@ -1,0 +1,2 @@
+// Detailed notes: Physiology-II
+MV.add({"Physiology-II":{"n":"▶ RENAL: GFR ≈ 125 mL/min; about 65% reabsorbed in the proximal tubule|ADH raises water reabsorption; aldosterone raises Na⁺ reabsorption; renin–angiotensin–aldosterone system raises BP|▶ GI: Gastrin → HCl; CCK → gallbladder and pancreatic enzymes; secretin → bicarbonate|▶ ENDOCRINE: Anterior pituitary: GH, ACTH, TSH, FSH, LH, prolactin; posterior: ADH, oxytocin|Insulin (β cells) lowers glucose; glucagon (α cells) raises it; PTH raises Ca²⁺"}});

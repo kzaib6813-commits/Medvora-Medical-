@@ -1,0 +1,2 @@
+// Detailed notes: Pharmacology & Therapeutics-IV
+MV.add({"Pharmacology & Therapeutics-IV":{"n":"▶ CHEMOTHERAPY: β-lactams (cell wall), aminoglycosides, tetracyclines (30S), macrolides and clindamycin (50S), fluoroquinolones (DNA gyrase), sulfonamides and trimethoprim (folate)|Antifungals: azoles, amphotericin B; antiviral: acyclovir; TB: RIPE (rifampicin, isoniazid, pyrazinamide, ethambutol)|▶ ENDOCRINE: Insulin types; metformin, sulfonylureas, SGLT2 inhibitors; levothyroxine; corticosteroids"}});

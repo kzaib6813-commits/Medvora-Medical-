@@ -1,0 +1,2 @@
+// Detailed notes: Pharmacology & Therapeutics-I
+MV.add({"Pharmacology & Therapeutics-I":{"n":"▶ PHARMACOKINETICS AND DYNAMICS: ADME; first-pass effect; Vd = dose/Cp; t½ = 0.693 × Vd/CL; steady state in 4–5 half-lives|Agonist, partial agonist, antagonist; potency vs efficacy; therapeutic index = LD50/ED50|▶ AUTONOMIC DRUGS: Cholinergic: acetylcholine, neostigmine (AChE inhibitor); atropine blocks muscarinic receptors|Adrenergic: epinephrine, norepinephrine, dopamine; β-blockers (propranolol), α-blockers (prazosin)"}});

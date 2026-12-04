@@ -1,0 +1,2 @@
+// Detailed notes: Pharmacology & Therapeutics-III
+MV.add({"Pharmacology & Therapeutics-III":{"n":"▶ CNS: Benzodiazepines act on GABA-A; SSRIs and TCAs for depression; antipsychotics block D2; antiepileptics: phenytoin, carbamazepine, valproate; opioids: morphine|▶ ANTIDOTES: Paracetamol: N-acetylcysteine; opioids: naloxone; warfarin: vitamin K; benzodiazepines: flumazenil; organophosphates: atropine + pralidoxime"}});
